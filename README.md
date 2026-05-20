@@ -342,8 +342,7 @@ A documentação interativa completa está disponível em http://localhost/api/d
 
 ### O que eu implementaria com mais tempo
 
-- **Autenticação**: JWT para proteger os endpoints da API e o frontend
-- **Testes de integração**: cobrir os endpoints da API com testes E2E
+- **Autenticação**: JWT para proteger os endpoints da API e o frontend (djangorestframework_simplejwt)
 - **Cobertura de testes mais ampla**: testes para serializers, views e todos os hooks
 - **Filtros avançados no frontend**: filtro por vendedor, cliente e período na listagem de vendas
 - **Dashboard**: gráficos de evolução de vendas e comissões por período
