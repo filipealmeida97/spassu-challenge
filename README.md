@@ -348,3 +348,4 @@ A documentação interativa completa está disponível em http://localhost/api/d
 - **Dashboard**: gráficos de evolução de vendas e comissões por período
 - **Infra como código**: Terraform com ECS + ECR + RDS + Load Balancer + Route 53 na AWS
 - **CI/CD**: GitHub Actions com pipeline de lint, testes e deploy automático
+- **IaC**: Adicionar infraestrutura como código utilizando o Terraform, para versionamento, automação e escalabilidade.
