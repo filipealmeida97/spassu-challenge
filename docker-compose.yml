@@ -1,0 +1,91 @@
+# =============================================================================
+# Docker Compose — Spassu Challenge
+# =============================================================================
+#
+# Serviços:
+#   - backend:  Django com runserver (dev) ou Gunicorn (prod)
+#   - frontend: Next.js
+#   - nginx:    Proxy reverso roteando /api → backend, / → frontend
+#
+# Para iniciar em desenvolvimento:
+#   docker-compose up --build
+#
+# Para iniciar em produção:
+#   docker-compose -f docker-compose.yml -f docker-compose.prod.yml up --build
+
+services:
+
+  # ===========================================================================
+  # BACKEND — Django
+  # ===========================================================================
+  backend:
+    build:
+      context: ./backend
+      # Usa o estágio "development" do Dockerfile para ter auto-reload
+      target: development
+    volumes:
+      # Monta o código local dentro do container para que o auto-reload
+      # do runserver detecte as alterações sem precisar rebuildar a imagem
+      - ./backend:/app
+      # Volume nomeado para o banco SQLite, persistindo entre reinicializações
+      - sqlite_data:/app
+    env_file:
+      # Carrega as variáveis de ambiente do arquivo .env na raiz do projeto
+      - .env
+    environment:
+      - DJANGO_SETTINGS_MODULE=core.settings.development
+    ports:
+      # Expõe a porta do Django diretamente (útil para debug sem o nginx)
+      - "8000:8000"
+    command: >
+      sh -c "python manage.py migrate &&
+             python manage.py runserver 0.0.0.0:8000"
+
+  # ===========================================================================
+  # FRONTEND — Next.js
+  # ===========================================================================
+  frontend:
+    build:
+      context: ./frontend
+      target: development
+    volumes:
+      # Monta o código local para hot reload do Next.js
+      - ./frontend:/app
+      # Evita que o node_modules local sobrescreva o do container
+      - /app/node_modules
+      # Evita que o .next local sobrescreva o do container
+      - /app/.next
+    env_file:
+      - .env
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost/api
+    ports:
+      # Expõe a porta do Next.js diretamente (útil para debug)
+      - "3000:3000"
+    depends_on:
+      - backend
+    command: sh -c "npm install && npm run dev"
+
+
+  # ===========================================================================
+  # NGINX — Proxy Reverso
+  # ===========================================================================
+  nginx:
+    image: nginx:1.25-alpine
+    restart: on-failure
+    volumes:
+      # Monta o arquivo de configuração do nginx
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      # Porta principal da aplicação — acesse em http://localhost
+      - "80:80"
+    depends_on:
+      - backend
+      - frontend
+
+# =============================================================================
+# VOLUMES
+# =============================================================================
+volumes:
+  # Volume para persistir o banco de dados SQLite entre reinicializações
+  sqlite_data:

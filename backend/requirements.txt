@@ -1,0 +1,54 @@
+# =============================================================================
+# DJANGO E SERVIDOR
+# =============================================================================
+
+# Framework principal
+Django==5.0.4
+
+# Servidor WSGI de produção
+gunicorn==21.2.0
+
+# =============================================================================
+# API REST
+# =============================================================================
+
+# Django REST Framework — base para construção da API
+djangorestframework==3.15.1
+
+# Filtros para querysets via query params
+django-filter==24.2
+
+# Suporte a CORS — permite que o frontend Next.js acesse a API
+django-cors-headers==4.3.1
+
+# =============================================================================
+# DOCUMENTAÇÃO DA API (Swagger / OpenAPI)
+# =============================================================================
+
+# Gera a especificação OpenAPI 3 automaticamente a partir do DRF
+drf-spectacular==0.27.2
+
+# =============================================================================
+# UTILITÁRIOS
+# =============================================================================
+
+# Leitura de variáveis de ambiente a partir do arquivo .env
+python-dotenv==1.0.1
+
+# =============================================================================
+# TESTES
+# =============================================================================
+
+# Runner de testes com integração ao Django
+pytest==8.2.0
+pytest-django==4.8.0
+
+# Relatório de cobertura de testes
+pytest-cov==5.0.0
+
+# =============================================================================
+# DOCUMENTAÇÃO DE CÓDIGO
+# =============================================================================
+
+# Gerador de documentação a partir de docstrings (Google Style)
+pdoc==14.4.0
