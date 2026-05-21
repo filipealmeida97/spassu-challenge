@@ -346,6 +346,5 @@ A documentação interativa completa está disponível em http://localhost/api/d
 - **Cobertura de testes mais ampla**: testes para serializers, views e todos os hooks
 - **Filtros avançados no frontend**: filtro por vendedor, cliente e período na listagem de vendas
 - **Dashboard**: gráficos de evolução de vendas e comissões por período
-- **Infra como código**: Terraform com ECS + ECR + RDS + Load Balancer + Route 53 na AWS
+- **Infra como código IaC**: Terraform com ECS + ECR + RDS + Load Balancer + Route 53 na AWS
 - **CI/CD**: GitHub Actions com pipeline de lint, testes e deploy automático
-- **IaC**: Adicionar infraestrutura como código utilizando o Terraform, para versionamento, automação e escalabilidade.
