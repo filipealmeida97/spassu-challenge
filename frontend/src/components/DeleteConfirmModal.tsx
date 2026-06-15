@@ -1,62 +1,51 @@
 /**
- * Componente de modal de confirmação de exclusão.
- *
- * Exibe um diálogo pedindo confirmação antes de executar
- * uma ação destrutiva como a exclusão de um registro.
- * Reutilizável em qualquer parte da aplicação.
+ * Modal de confirmação de exclusão.
  */
 
 "use client";
 
-/**
- * Props do componente DeleteConfirmModal.
- */
 interface DeleteConfirmModalProps {
-  /** Título do modal exibido no cabeçalho */
   title: string;
-  /** Mensagem de confirmação descrevendo o que será excluído */
   message: string;
-  /** Callback chamado quando o usuário confirma a exclusão */
   onConfirm: () => void;
-  /** Callback chamado quando o usuário cancela ou fecha o modal */
   onCancel: () => void;
 }
 
-/**
- * Modal de confirmação antes de executar uma ação destrutiva.
- *
- * Exibe um aviso claro ao usuário sobre o que será excluído
- * e oferece dois botões: confirmar (danger) e cancelar (ghost).
- */
-export function DeleteConfirmModal({
-  title,
-  message,
-  onConfirm,
-  onCancel,
-}: DeleteConfirmModalProps) {
+const btnBase = "inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium cursor-pointer border-0 transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed";
+
+export function DeleteConfirmModal({ title, message, onConfirm, onCancel }: DeleteConfirmModalProps) {
   return (
-    <div className="modal-overlay" onClick={onCancel}>
+    <div
+      className="fixed inset-0 bg-black/50 flex items-center justify-center z-[200] p-6"
+      onClick={onCancel}
+    >
       <div
-        className="modal-content"
-        style={{ maxWidth: 440 }}
+        className="bg-white rounded-lg shadow-md w-full max-w-[440px] max-h-[90vh] overflow-y-auto p-6"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="modal-header">
-          <h2 className="modal-title">{title}</h2>
-          <button className="btn btn-ghost" onClick={onCancel}>
+        <div className="flex items-center justify-between mb-6">
+          <h2 className="text-lg font-semibold">{title}</h2>
+          <button
+            className={`${btnBase} bg-transparent text-gray-500 border border-gray-200 hover:bg-gray-50`}
+            onClick={onCancel}
+          >
             ✕
           </button>
         </div>
 
-        <p style={{ color: "var(--color-text-muted)", marginBottom: 24 }}>
-          {message}
-        </p>
+        <p className="text-gray-500 mb-6">{message}</p>
 
-        <div style={{ display: "flex", justifyContent: "flex-end", gap: 8 }}>
-          <button className="btn btn-ghost" onClick={onCancel}>
+        <div className="flex justify-end gap-2">
+          <button
+            className={`${btnBase} bg-transparent text-gray-500 border border-gray-200 hover:bg-gray-50`}
+            onClick={onCancel}
+          >
             Cancelar
           </button>
-          <button className="btn btn-danger" onClick={onConfirm}>
+          <button
+            className={`${btnBase} bg-red-600 text-white hover:bg-red-700`}
+            onClick={onConfirm}
+          >
             Confirmar Exclusão
           </button>
         </div>

@@ -1,11 +1,5 @@
 /**
  * Modal de formulário para criação e edição de vendas.
- *
- * Exibe um formulário completo com os dados da venda (nota fiscal,
- * data/hora, cliente, vendedor) e uma lista dinâmica de itens
- * onde o usuário pode adicionar, editar e remover produtos.
- *
- * Usa react-hook-form para gerenciamento do formulário e validação.
  */
 
 "use client";
@@ -15,38 +9,23 @@ import { useForm, useFieldArray } from "react-hook-form";
 import type { Sale, SaleInput, Customer, Salesperson, Product } from "@/types";
 import { customerService, salespersonService, productService } from "@/services/api";
 
-/**
- * Props do componente SaleFormModal.
- */
 interface SaleFormModalProps {
-  /**
-   * Venda a ser editada. Null quando for criação de nova venda.
-   */
   sale: Sale | null;
-  /**
-   * Callback chamado ao submeter o formulário com os dados válidos.
-   */
   onSubmit: (data: SaleInput) => Promise<void>;
-  /**
-   * Callback chamado quando o usuário fecha o modal sem salvar.
-   */
   onClose: () => void;
 }
 
-/**
- * Modal de formulário para criar ou editar uma venda.
- *
- * Carrega as listas de clientes, vendedores e produtos da API
- * ao montar o componente. Quando recebe uma venda via prop,
- * pré-preenche o formulário com os dados existentes para edição.
- *
- * A lista de itens é dinâmica — o usuário pode adicionar e remover
- * quantos itens quiser, com validação de quantidade maior que zero.
- */
+// Classes reutilizáveis locais
+const btnBase = "inline-flex items-center gap-1.5 px-2 py-2 rounded-lg text-sm font-medium cursor-pointer border-0 transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed";
+const btnPrimary = `${btnBase} bg-blue-600 text-white hover:bg-blue-700`;
+const btnGhost = `${btnBase} bg-transparent text-gray-500 border border-gray-200 hover:bg-gray-50`;
+const btnDanger = `${btnBase} bg-red-600 text-white hover:bg-red-700`;
+
+const inputBase = "w-full px-3 py-2 border border-gray-200 rounded-lg text-sm text-gray-900 bg-white transition-colors duration-150 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/10";
+
 export function SaleFormModal({ sale, onSubmit, onClose }: SaleFormModalProps) {
   const isEditing = sale !== null;
 
-  // Listas carregadas da API para os selects do formulário
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [salespersons, setSalespersons] = useState<Salesperson[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
@@ -62,7 +41,6 @@ export function SaleFormModal({ sale, onSubmit, onClose }: SaleFormModalProps) {
     defaultValues: isEditing
       ? {
           invoice_number: sale.invoice_number,
-          // Converte a data ISO para o formato aceito pelo input datetime-local
           datetime: sale.datetime.slice(0, 16),
           customer: sale.customer.id,
           salesperson: sale.salesperson.id,
@@ -80,20 +58,11 @@ export function SaleFormModal({ sale, onSubmit, onClose }: SaleFormModalProps) {
         },
   });
 
-  // useFieldArray gerencia a lista dinâmica de itens da venda
-  const { fields, append, remove } = useFieldArray({
-    control,
-    name: "items",
-  });
+  const { fields, append, remove } = useFieldArray({ control, name: "items" });
 
-  /**
-   * Carrega clientes, vendedores e produtos da API ao montar o componente.
-   * Usa Promise.all para executar as três requisições em paralelo.
-   */
   useEffect(() => {
     const loadOptions = async () => {
       setIsLoadingOptions(true);
-
       try {
         const [customersResponse, salespersonsResponse, productsResponse] =
           await Promise.all([
@@ -101,31 +70,21 @@ export function SaleFormModal({ sale, onSubmit, onClose }: SaleFormModalProps) {
             salespersonService.list({ page_size: 100 }),
             productService.list({ page_size: 100 }),
           ]);
-
         setCustomers(customersResponse.data.results);
         setSalespersons(salespersonsResponse.data.results);
         setProducts(productsResponse.data.results);
       } catch {
-        // Erro silencioso — os selects ficarão vazios e o usuário não poderá submeter
+        // selects ficarão vazios
       } finally {
         setIsLoadingOptions(false);
       }
     };
-
     loadOptions();
   }, []);
 
-  /**
-   * Processa o submit do formulário.
-   * Converte os IDs de string (vindos do select) para número antes de enviar.
-   *
-   * @param formData - Dados do formulário validados pelo react-hook-form.
-   */
   const handleFormSubmit = async (formData: SaleInput) => {
     setIsSubmitting(true);
-
     try {
-      // Os selects retornam strings, mas a API espera números
       const normalizedData: SaleInput = {
         ...formData,
         customer: Number(formData.customer),
@@ -135,75 +94,69 @@ export function SaleFormModal({ sale, onSubmit, onClose }: SaleFormModalProps) {
           quantity: Number(item.quantity),
         })),
       };
-
       await onSubmit(normalizedData);
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  /**
-   * Adiciona uma nova linha vazia na lista de itens da venda.
-   */
   const handleAddItem = () => {
     append({ product: undefined as unknown as number, quantity: 1 });
   };
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      {/* Impede que cliques dentro do modal fechem o overlay */}
-      <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-        <div className="modal-header">
-          <h2 className="modal-title">
+    <div
+      className="fixed inset-0 bg-black/50 flex items-center justify-center z-[200] p-6"
+      onClick={onClose}
+    >
+      <div
+        className="bg-white rounded-lg shadow-md w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Cabeçalho do modal */}
+        <div className="flex items-center justify-between mb-6">
+          <h2 className="text-lg font-semibold">
             {isEditing ? "Editar Venda" : "Nova Venda"}
           </h2>
-          <button className="btn btn-ghost" onClick={onClose}>
-            ✕
-          </button>
+          <button className={btnGhost} onClick={onClose}>✕</button>
         </div>
 
         {isLoadingOptions ? (
-          <div className="state-loading">Carregando dados...</div>
+          <div className="text-center py-12 text-gray-500">Carregando dados...</div>
         ) : (
           <form onSubmit={handleSubmit(handleFormSubmit)}>
-            {/* ================================================================
-                DADOS DA VENDA
-                ================================================================ */}
-            <div className="form-group">
-              <label className="form-label">Número da Nota Fiscal</label>
+            {/* Nota Fiscal */}
+            <div className="flex flex-col gap-1 mb-4">
+              <label className="text-sm font-medium text-gray-900">Número da Nota Fiscal</label>
               <input
-                className="form-input"
+                className={inputBase}
                 placeholder="Ex: NF-001"
-                {...register("invoice_number", {
-                  required: "O número da nota fiscal é obrigatório.",
-                })}
+                {...register("invoice_number", { required: "O número da nota fiscal é obrigatório." })}
               />
               {errors.invoice_number && (
-                <span className="form-error">{errors.invoice_number.message}</span>
+                <span className="text-xs text-red-600">{errors.invoice_number.message}</span>
               )}
             </div>
 
-            <div className="form-group">
-              <label className="form-label">Data e Hora</label>
+            {/* Data e Hora */}
+            <div className="flex flex-col gap-1 mb-4">
+              <label className="text-sm font-medium text-gray-900">Data e Hora</label>
               <input
                 type="datetime-local"
-                className="form-input"
-                {...register("datetime", {
-                  required: "A data e hora da venda são obrigatórias.",
-                })}
+                className={inputBase}
+                {...register("datetime", { required: "A data e hora da venda são obrigatórias." })}
               />
               {errors.datetime && (
-                <span className="form-error">{errors.datetime.message}</span>
+                <span className="text-xs text-red-600">{errors.datetime.message}</span>
               )}
             </div>
 
-            <div className="form-group">
-              <label className="form-label">Cliente</label>
+            {/* Cliente */}
+            <div className="flex flex-col gap-1 mb-4">
+              <label className="text-sm font-medium text-gray-900">Cliente</label>
               <select
-                className="form-select"
-                {...register("customer", {
-                  required: "Selecione um cliente.",
-                })}
+                className={inputBase}
+                {...register("customer", { required: "Selecione um cliente." })}
               >
                 <option value="">Selecione um cliente...</option>
                 {customers.map((customer) => (
@@ -213,17 +166,16 @@ export function SaleFormModal({ sale, onSubmit, onClose }: SaleFormModalProps) {
                 ))}
               </select>
               {errors.customer && (
-                <span className="form-error">{errors.customer.message}</span>
+                <span className="text-xs text-red-600">{errors.customer.message}</span>
               )}
             </div>
 
-            <div className="form-group">
-              <label className="form-label">Vendedor</label>
+            {/* Vendedor */}
+            <div className="flex flex-col gap-1 mb-4">
+              <label className="text-sm font-medium text-gray-900">Vendedor</label>
               <select
-                className="form-select"
-                {...register("salesperson", {
-                  required: "Selecione um vendedor.",
-                })}
+                className={inputBase}
+                {...register("salesperson", { required: "Selecione um vendedor." })}
               >
                 <option value="">Selecione um vendedor...</option>
                 {salespersons.map((salesperson) => (
@@ -233,51 +185,29 @@ export function SaleFormModal({ sale, onSubmit, onClose }: SaleFormModalProps) {
                 ))}
               </select>
               {errors.salesperson && (
-                <span className="form-error">{errors.salesperson.message}</span>
+                <span className="text-xs text-red-600">{errors.salesperson.message}</span>
               )}
             </div>
 
-            {/* ================================================================
-                ITENS DA VENDA
-                ================================================================ */}
-            <div style={{ marginBottom: 16 }}>
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                  marginBottom: 8,
-                }}
-              >
-                <label className="form-label">Itens da Venda</label>
-                <button
-                  type="button"
-                  className="btn btn-ghost"
-                  onClick={handleAddItem}
-                >
+            {/* Itens da Venda */}
+            <div className="mb-4">
+              <div className="flex justify-between items-center mb-2">
+                <label className="text-sm font-medium text-gray-900">Itens da Venda</label>
+                <button type="button" className={btnGhost} onClick={handleAddItem}>
                   + Adicionar Item
                 </button>
               </div>
 
-              {/* Lista dinâmica de itens */}
               {fields.map((field, index) => (
                 <div
                   key={field.id}
-                  style={{
-                    display: "grid",
-                    gridTemplateColumns: "1fr 80px 36px",
-                    gap: 8,
-                    marginBottom: 8,
-                    alignItems: "start",
-                  }}
+                  className="grid gap-2 mb-2 items-start"
+                  style={{ gridTemplateColumns: "1fr 80px 36px" }}
                 >
-                  {/* Select de produto */}
                   <div>
                     <select
-                      className="form-select"
-                      {...register(`items.${index}.product`, {
-                        required: "Selecione um produto.",
-                      })}
+                      className={inputBase}
+                      {...register(`items.${index}.product`, { required: "Selecione um produto." })}
                     >
                       <option value="">Produto...</option>
                       {products.map((product) => (
@@ -288,18 +218,17 @@ export function SaleFormModal({ sale, onSubmit, onClose }: SaleFormModalProps) {
                       ))}
                     </select>
                     {errors.items?.[index]?.product && (
-                      <span className="form-error">
+                      <span className="text-xs text-red-600">
                         {errors.items[index]?.product?.message}
                       </span>
                     )}
                   </div>
 
-                  {/* Input de quantidade */}
                   <div>
                     <input
                       type="number"
                       min={1}
-                      className="form-input"
+                      className={inputBase}
                       placeholder="Qtd"
                       {...register(`items.${index}.quantity`, {
                         required: "Informe a quantidade.",
@@ -307,48 +236,35 @@ export function SaleFormModal({ sale, onSubmit, onClose }: SaleFormModalProps) {
                       })}
                     />
                     {errors.items?.[index]?.quantity && (
-                      <span className="form-error">
+                      <span className="text-xs text-red-600">
                         {errors.items[index]?.quantity?.message}
                       </span>
                     )}
                   </div>
 
-                  {/* Botão de remover item — desabilitado se for o único */}
                   <button
                     type="button"
-                    className="btn btn-danger"
+                    className={`${btnDanger} py-2`}
                     onClick={() => remove(index)}
                     disabled={fields.length === 1}
                     title="Remover item"
-                    style={{ padding: "8px 10px" }}
                   >
-                    🗑️
+                  🗑️
                   </button>
                 </div>
               ))}
             </div>
 
-            {/* ================================================================
-                BOTÕES DE AÇÃO
-                ================================================================ */}
-            <div style={{ display: "flex", justifyContent: "flex-end", gap: 8 }}>
-              <button
-                type="button"
-                className="btn btn-ghost"
-                onClick={onClose}
-                disabled={isSubmitting}
-              >
+            {/* Botões de ação */}
+            <div className="flex justify-end gap-2">
+              <button type="button" className={btnGhost} onClick={onClose} disabled={isSubmitting}>
                 Cancelar
               </button>
-              <button
-                type="submit"
-                className="btn btn-primary"
-                disabled={isSubmitting}
-              >
+              <button type="submit" className={btnPrimary} disabled={isSubmitting}>
                 {isSubmitting
                   ? "Salvando..."
                   : isEditing
-                  ? "Salvar Alterações"
+                  ? "Salvar"
                   : "Registrar Venda"}
               </button>
             </div>

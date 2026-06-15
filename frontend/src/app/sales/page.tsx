@@ -3,9 +3,6 @@
  *
  * Exibe a listagem de vendas registradas com data/hora, cliente,
  * vendedor e valor total. Permite criar, editar e excluir vendas.
- *
- * Toda a lógica de estado está encapsulada no hook useSales,
- * mantendo este componente focado apenas na renderização.
  */
 
 "use client";
@@ -19,13 +16,6 @@ import { SearchInput } from "@/components/SearchInput";
 
 const PAGE_SIZE = 20;
 
-/**
- * Componente da página de vendas.
- *
- * Orquestra todos os sub-componentes da funcionalidade de vendas,
- * delegando o estado ao hook useSales e passando os dados e handlers
- * para cada componente filho.
- */
 export default function SalesPage() {
   const {
     sales,
@@ -52,42 +42,41 @@ export default function SalesPage() {
 
   return (
     <div>
-      {/* Cabeçalho da página com título e botão de nova venda */}
-      <div className="page-header">
-        <h1 className="page-title">Vendas</h1>
-        <button className="btn btn-primary" onClick={openCreateModal}>
+      {/* Cabeçalho da página */}
+      <div className="flex items-center justify-between mb-6">
+        <h1 className="text-2xl font-bold text-gray-900">Vendas</h1>
+        <button
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium cursor-pointer border-0 transition-colors duration-150 bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
+          onClick={openCreateModal}
+        >
           + Nova Venda
         </button>
       </div>
 
-      {/* Mensagem de erro global, exibida acima da tabela */}
+      {/* Mensagem de erro global */}
       {errorMessage && (
-        <div
-          className="card"
-          style={{ marginBottom: 16, color: "var(--color-danger)", backgroundColor: "var(--color-danger-light)" }}
-        >
+        <div className="bg-red-50 border border-red-200 rounded-lg shadow-sm p-6 mb-4 text-red-600">
           {errorMessage}
         </div>
       )}
 
       {/* Barra de busca */}
-      <div style={{ marginBottom: 16 }}>
+      <div className="mb-4">
         <SearchInput
           placeholder="Buscar por nota fiscal, cliente ou vendedor..."
           onSearch={handleSearch}
         />
       </div>
 
-      {/* Cartão principal com a tabela de vendas */}
-      <div className="card" style={{ padding: 0 }}>
+      {/* Tabela de vendas */}
+      <div className="bg-white border border-gray-200 rounded-lg shadow-sm">
         {isLoading ? (
-          <div className="state-loading">Carregando vendas...</div>
-        ) : sales.length === 0 ? (
-          <div className="state-empty">
+          <div className="text-center py-12 text-gray-500">Carregando vendas...</div>
+        ) : (sales ?? []).length === 0 ? (
+          <div className="text-center py-12 text-gray-500">
             Nenhuma venda encontrada.{" "}
             <button
-              className="btn btn-primary"
-              style={{ marginTop: 16 }}
+              className="inline-flex items-center gap-1.5 px-4 py-2 mt-4 rounded-lg text-sm font-medium cursor-pointer border-0 transition-colors duration-150 bg-blue-600 text-white hover:bg-blue-700"
               onClick={openCreateModal}
             >
               Registrar primeira venda
@@ -102,9 +91,9 @@ export default function SalesPage() {
         )}
       </div>
 
-      {/* Paginação — exibida apenas se houver mais de uma página */}
+      {/* Paginação */}
       {totalPages > 1 && (
-        <div style={{ marginTop: 16 }}>
+        <div className="mt-4">
           <Pagination
             currentPage={currentPage}
             totalPages={totalPages}
@@ -113,7 +102,6 @@ export default function SalesPage() {
         </div>
       )}
 
-      {/* Modal de criação/edição de venda */}
       {isFormModalOpen && (
         <SaleFormModal
           sale={selectedSale}
@@ -122,7 +110,6 @@ export default function SalesPage() {
         />
       )}
 
-      {/* Modal de confirmação de exclusão */}
       {isDeleteModalOpen && saleToDelete && (
         <DeleteConfirmModal
           title="Excluir Venda"

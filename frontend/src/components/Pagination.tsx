@@ -1,59 +1,38 @@
 /**
  * Componente de paginação reutilizável.
- *
- * Exibe controles de navegação entre páginas de uma listagem,
- * mostrando a página atual, o total de páginas e botões
- * de anterior e próxima página.
  */
 
 "use client";
 
-/**
- * Props do componente Pagination.
- */
 interface PaginationProps {
-  /** Número da página atual (começa em 1) */
   currentPage: number;
-  /** Total de páginas disponíveis */
   totalPages: number;
-  /** Callback chamado quando o usuário navega para outra página */
   onPageChange: (page: number) => void;
 }
 
-/**
- * Componente de controles de paginação.
- *
- * Exibe botões de navegação anterior/próxima com o indicador
- * de página atual. Os botões são desabilitados nos limites
- * (primeira e última página).
- */
 export function Pagination({ currentPage, totalPages, onPageChange }: PaginationProps) {
   const isFirstPage = currentPage === 1;
   const isLastPage = currentPage === totalPages;
 
+  const btnGhost =
+    "inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium cursor-pointer transition-colors duration-150 bg-transparent text-gray-500 border border-gray-200 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed";
+
   return (
-    <div
-      style={{
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        gap: 8,
-      }}
-    >
+    <div className="flex items-center justify-center gap-2">
       <button
-        className="btn btn-ghost"
+        className={btnGhost}
         onClick={() => onPageChange(currentPage - 1)}
         disabled={isFirstPage}
       >
         ← Anterior
       </button>
 
-      <span style={{ fontSize: 14, color: "var(--color-text-muted)" }}>
+      <span className="text-sm text-gray-500">
         Página {currentPage} de {totalPages}
       </span>
 
       <button
-        className="btn btn-ghost"
+        className={btnGhost}
         onClick={() => onPageChange(currentPage + 1)}
         disabled={isLastPage}
       >

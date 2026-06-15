@@ -1,9 +1,5 @@
 /**
  * Componente de tabela de vendas.
- *
- * Renderiza a lista de vendas em formato tabular, exibindo
- * data/hora, cliente, vendedor e valor total de cada venda,
- * com botões de edição e exclusão por linha.
  */
 
 "use client";
@@ -12,35 +8,17 @@ import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import type { Sale } from "@/types";
 
-/**
- * Props do componente SalesTable.
- */
 interface SalesTableProps {
-  /** Lista de vendas a serem exibidas na tabela */
   sales: Sale[];
-  /** Callback chamado quando o usuário clica em editar uma venda */
   onEdit: (sale: Sale) => void;
-  /** Callback chamado quando o usuário clica em excluir uma venda */
   onDelete: (sale: Sale) => void;
 }
 
-/**
- * Formata uma string de data e hora ISO para o padrão brasileiro.
- *
- * @param datetimeString - Data no formato ISO (ex: "2024-01-15T10:30:00Z").
- * @returns Data formatada (ex: "15/01/2024 07:30").
- */
 function formatDateTime(datetimeString: string): string {
   const date = new Date(datetimeString);
   return format(date, "dd/MM/yyyy HH:mm", { locale: ptBR });
 }
 
-/**
- * Formata um valor decimal como moeda brasileira.
- *
- * @param value - Valor como string decimal (ex: "1500.00").
- * @returns Valor formatado (ex: "R$ 1.500,00").
- */
 function formatCurrency(value: string): string {
   const numericValue = parseFloat(value);
   return numericValue.toLocaleString("pt-BR", {
@@ -49,49 +27,51 @@ function formatCurrency(value: string): string {
   });
 }
 
-/**
- * Componente de tabela que exibe a lista de vendas.
- *
- * Cada linha da tabela representa uma venda e exibe seus dados
- * principais, além de botões de ação para editar e excluir.
- */
 export function SalesTable({ sales, onEdit, onDelete }: SalesTableProps) {
   return (
-    <div className="table-wrapper">
-      <table className="table">
+    <div className="overflow-x-auto">
+      <table className="w-full border-collapse text-sm">
         <thead>
           <tr>
-            <th>Nota Fiscal</th>
-            <th>Data / Hora</th>
-            <th>Cliente</th>
-            <th>Vendedor</th>
-            <th>Valor Total</th>
-            <th>Ações</th>
+            <th className="text-left px-4 py-3 font-semibold text-gray-500 border-b-2 border-gray-200 whitespace-nowrap">Nota Fiscal</th>
+            <th className="text-left px-4 py-3 font-semibold text-gray-500 border-b-2 border-gray-200 whitespace-nowrap">Data / Hora</th>
+            <th className="text-left px-4 py-3 font-semibold text-gray-500 border-b-2 border-gray-200 whitespace-nowrap">Cliente</th>
+            <th className="text-left px-4 py-3 font-semibold text-gray-500 border-b-2 border-gray-200 whitespace-nowrap">Vendedor</th>
+            <th className="text-left px-4 py-3 font-semibold text-gray-500 border-b-2 border-gray-200 whitespace-nowrap">Valor Total</th>
+            <th className="text-left px-4 py-3 font-semibold text-gray-500 border-b-2 border-gray-200 whitespace-nowrap">Ações</th>
           </tr>
         </thead>
         <tbody>
           {sales.map((sale) => (
-            <tr key={sale.id}>
-              <td>
-                <span className="badge badge-blue">{sale.invoice_number}</span>
+            <tr key={sale.id} className="group">
+              <td className="px-4 py-3 border-b border-gray-200 align-middle group-last:border-0 group-hover:bg-gray-50">
+                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-blue-50 text-blue-600">
+                  {sale.invoice_number}
+                </span>
               </td>
-              <td>{formatDateTime(sale.datetime)}</td>
-              <td>{sale.customer.name}</td>
-              <td>{sale.salesperson.name}</td>
-              <td>
+              <td className="px-4 py-3 border-b border-gray-200 align-middle group-last:border-0 group-hover:bg-gray-50">
+                {formatDateTime(sale.datetime)}
+              </td>
+              <td className="px-4 py-3 border-b border-gray-200 align-middle group-last:border-0 group-hover:bg-gray-50">
+                {sale.customer.name}
+              </td>
+              <td className="px-4 py-3 border-b border-gray-200 align-middle group-last:border-0 group-hover:bg-gray-50">
+                {sale.salesperson.name}
+              </td>
+              <td className="px-4 py-3 border-b border-gray-200 align-middle group-last:border-0 group-hover:bg-gray-50">
                 <strong>{formatCurrency(sale.total_value)}</strong>
               </td>
-              <td>
-                <div style={{ display: "flex", gap: 8 }}>
+              <td className="px-4 py-3 border-b border-gray-200 align-middle group-last:border-0 group-hover:bg-gray-50">
+                <div className="flex gap-2">
                   <button
-                    className="btn btn-ghost"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium cursor-pointer transition-colors duration-150 bg-transparent text-gray-500 border border-gray-200 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
                     onClick={() => onEdit(sale)}
                     title="Editar venda"
                   >
                     ✏️ Editar
                   </button>
                   <button
-                    className="btn btn-danger"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium cursor-pointer border-0 transition-colors duration-150 bg-red-600 text-white hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed"
                     onClick={() => onDelete(sale)}
                     title="Excluir venda"
                   >

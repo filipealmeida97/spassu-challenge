@@ -59,6 +59,7 @@ services:
       - .env
     environment:
       - NEXT_PUBLIC_API_URL=http://localhost/api
+      - WATCHPACK_POLLING=true 
     ports:
       # Expõe a porta do Next.js diretamente (útil para debug)
       - "3000:3000"
